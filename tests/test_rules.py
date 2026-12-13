@@ -63,5 +63,14 @@ class LineupTests(unittest.TestCase):
         self.assertEqual(out, ["a", "b"])
 
 
+class WeekTests(unittest.TestCase):
+    def test_postseason_names(self):
+        from huddle import nfl
+        self.assertEqual(nfl.week_name(22), "Super Bowl")
+        self.assertEqual(nfl.week_short(19), "WC")
+        self.assertEqual(nfl.week_name(7), "Week 7")
+        self.assertEqual(nfl.ESPN_POST_WEEK[22], 5)
+
+
 if __name__ == "__main__":
     unittest.main()

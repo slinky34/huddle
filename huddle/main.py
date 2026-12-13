@@ -53,6 +53,8 @@ templates.env.filters["kick"] = _kick
 templates.env.filters["when"] = _ago
 templates.env.filters["pts"] = lambda v: f"{v:.2f}" if isinstance(v, (int, float)) else "–"
 templates.env.globals["version"] = __version__
+templates.env.filters["wk"] = nfl.week_short
+templates.env.filters["wkname"] = nfl.week_name
 templates.env.globals["asset_v"] = __import__("hashlib").sha1(
     b"".join((HERE / "static" / f).read_bytes() for f in ("style.css", "draft.js"))).hexdigest()[:10]
 
@@ -375,8 +377,9 @@ def new_league_post(request: Request, name: str = Form(...), team_name: str = Fo
         flash(request, "Starting slots can only use " + ", ".join(league.SLOT_TYPES) + ".", "err")
         return back("/leagues/new")
     rounds = {0: 0, 2: 1, 4: 2, 6: 3, 8: 3}.get(playoff_teams, 2)
-    if not (1 <= start_week <= 17) or regular_weeks < 1 or start_week + regular_weeks - 1 + rounds > 18:
-        flash(request, "The regular season plus playoffs has to fit inside NFL weeks 1–18.", "err")
+    if not (1 <= start_week <= nfl.LAST_WEEK) or regular_weeks < 1 or start_week + regular_weeks - 1 + rounds > nfl.LAST_WEEK:
+        flash(request, "The season plus playoffs has to end by the Super Bowl (NFL weeks 1–18, then Wild Card, "
+                       "Divisional, Conference and Super Bowl).", "err")
         return back("/leagues/new")
     size = max(2, min(20, size))
     with db.tx() as con:
@@ -774,14 +777,14 @@ async def settings_post(request: Request, lid: int):
                 rw = int(form.get("regular_weeks") or lg["regular_weeks"])
                 pt = int(form.get("playoff_teams") or 0)
                 rounds = {0: 0, 2: 1, 4: 2, 6: 3, 8: 3}.get(pt, 2)
-                if 1 <= sw <= 17 and rw >= 1 and sw + rw - 1 + rounds <= 18:
+                if 1 <= sw <= nfl.LAST_WEEK and rw >= 1 and sw + rw - 1 + rounds <= nfl.LAST_WEEK:
                     con.execute("UPDATE leagues SET size=?, bench_size=?, start_week=?, regular_weeks=?, "
                                 "playoff_teams=? WHERE id=?", (size, bench, sw, rw, pt, lid))
                     st = nfl.state()
                     if sw < st["week"] and lg["season"] == st["season"]:
                         threading.Thread(target=worker.backfill, args=(lg["season"], st["week"]), daemon=True).start()
                 else:
-                    flash(request, "Season weeks didn't fit inside NFL weeks 1–18, so they weren't changed.", "err")
+                    flash(request, "Season weeks didn't fit before the Super Bowl, so they weren't changed.", "err")
             flash(request, "Settings saved.")
         elif action == "add_bot":
             n = con.execute("SELECT COUNT(*) FROM teams WHERE league_id=?", (lid,)).fetchone()[0]

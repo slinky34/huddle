@@ -22,11 +22,11 @@
 <section class="card banner-live"><h2><span class="dot live"></span> The draft is on</h2><p><a class="btn primary" href="/league/{{ lg.id }}/draft">Go to the draft room</a></p></section>
 {% else %}
 <div class="weekbar">
-  {% for w in weeks %}<a href="?week={{ w }}" class="{{ 'on' if w == week }}{{ ' po' if w > lg.last_regular_week }}">{{ w }}</a>{% endfor %}
+  {% for w in weeks %}<a href="?week={{ w }}" class="{{ 'on' if w == week }}{{ ' po' if w > lg.last_regular_week }}" title="{{ w|wkname }}">{{ w|wk }}</a>{% endfor %}
 </div>
 <div class="two">
   <section>
-    <h2 class="sec">Week {{ week }} <span class="muted">· {{ phase }}{% if complete %} · final{% elif live %} · <span class="dot live"></span> live{% elif week > cur %} · upcoming{% endif %}</span></h2>
+    <h2 class="sec">{{ week|wkname }} <span class="muted">· {{ phase }}{% if complete %} · final{% elif live %} · <span class="dot live"></span> live{% elif week > cur %} · upcoming{% endif %}</span></h2>
     {% if not games %}<p class="card muted">{% if week > lg.last_regular_week %}Playoff matchups appear once the week before is final.{% else %}No games this week.{% endif %}</p>{% endif %}
     {% for g in games %}
     <a class="card matchup {{ 'mine' if mine and (g.m.home_team == mine.id or g.m.away_team == mine.id) }}" href="/league/{{ lg.id }}/matchup/{{ g.m.id }}">

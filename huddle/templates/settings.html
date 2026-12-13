@@ -31,10 +31,11 @@
   <label>Starting lineup <input name="slots" value="{{ lg.roster_slots|join(',') }}" {{ 'disabled' if not pre }}><small>{{ slot_types|join(', ') }}</small></label>
   <div class="row3">
     <label>Bench spots <input name="bench_size" type="number" min="0" max="12" value="{{ lg.bench_size }}" {{ 'disabled' if not pre }}></label>
-    <label>First week <input name="start_week" type="number" min="1" max="17" value="{{ lg.start_week }}" {{ 'disabled' if not pre }}></label>
-    <label>Regular season weeks <input name="regular_weeks" type="number" min="1" max="17" value="{{ lg.regular_weeks }}" {{ 'disabled' if not pre }}></label>
+    <label>First week <input name="start_week" type="number" min="1" max="22" value="{{ lg.start_week }}" {{ 'disabled' if not pre }}></label>
+    <label>Regular season weeks <input name="regular_weeks" type="number" min="1" max="22" value="{{ lg.regular_weeks }}" {{ 'disabled' if not pre }}></label>
   </div>
   <label>Playoff teams <select name="playoff_teams" {{ 'disabled' if not pre }}>{% for n, t in [(0,'No playoffs'),(2,'2'),(4,'4'),(6,'6 (top 2 get byes)')] %}<option value="{{ n }}" {{ 'selected' if lg.playoff_teams == n }}>{{ t }}</option>{% endfor %}</select></label>
+  <p class="muted small">Weeks 19–22 are the NFL postseason: Wild Card, Divisional, Conference, Super Bowl.</p>
   {% if not pre %}<p class="muted small">Roster and season settings are locked once the draft starts.</p>{% endif %}
   <h2>Scoring</h2>
   <div class="scoring">

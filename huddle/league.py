@@ -50,7 +50,7 @@ def current_week(lg: dict) -> int:
     st = nfl.state()
     if st["season"] == lg["season"]:
         return st["week"]
-    return 1 if lg["season"] > st["season"] else 18
+    return 1 if lg["season"] > st["season"] else nfl.LAST_WEEK
 
 
 def new_invite_code() -> str:
@@ -401,6 +401,13 @@ def start_draft(con, lg: dict, randomize: bool = True) -> None:
     if len(ts) < 2:
         raise RuleError("You need at least two teams.")
     ids = [t["id"] for t in ts]
+    fit = max([n for n in (0, 2, 4, 6) if n <= len(ids)])
+    if lg["playoff_teams"] > fit:
+        # More playoff spots than teams: shrink the bracket and give the spare weeks to the regular season.
+        old_rounds = lg["playoff_rounds"]
+        new_rounds = {0: 0, 2: 1, 4: 2, 6: 3}[fit]
+        con.execute("UPDATE leagues SET playoff_teams=?, regular_weeks=? WHERE id=?",
+                    (fit, lg["regular_weeks"] + old_rounds - new_rounds, lg["id"]))
     if lg["draft_order"] and set(lg["draft_order"]) == set(ids) and not randomize:
         order = lg["draft_order"]
     else:

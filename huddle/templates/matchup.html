@@ -1,8 +1,8 @@
-{% extends "base.html" %}{% from "_player.html" import pcell %}{% block title %}Week {{ m.week }} matchup{% endblock %}
+{% extends "base.html" %}{% from "_player.html" import pcell %}{% block title %}{{ m.week|wkname }} matchup{% endblock %}
 {% block head %}{% if live %}<meta http-equiv="refresh" content="60">{% endif %}{% endblock %}
 {% block leaguenav %}{% include "_league_nav.html" %}{% endblock %}
 {% block body %}
-<p><a href="/league/{{ lg.id }}?week={{ m.week }}">← Week {{ m.week }}</a> {% if live %}<span class="muted">· <span class="dot live"></span> live, refreshes every minute</span>{% elif complete %}<span class="muted">· final</span>{% endif %}</p>
+<p><a href="/league/{{ lg.id }}?week={{ m.week }}">← {{ m.week|wkname }}</a> {% if live %}<span class="muted">· <span class="dot live"></span> live, refreshes every minute</span>{% elif complete %}<span class="muted">· final</span>{% endif %}</p>
 <div class="vs">
   {% for s in sides %}
   <div class="vs-team {{ 'win' if complete and sides|length == 2 and s.total == (sides|map(attribute='total')|max) }}">

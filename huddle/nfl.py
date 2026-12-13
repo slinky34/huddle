@@ -22,6 +22,21 @@ FANTASY_POSITIONS = ("QB", "RB", "WR", "TE", "K", "DEF")
 ESPN_TEAM_FIX = {"WSH": "WAS"}   # ESPN abbreviation -> Sleeper abbreviation
 UA = {"User-Agent": "Huddle fantasy football (self-hosted)"}
 
+# League weeks 1-18 are the regular season; 19-22 are the NFL postseason.
+LAST_REGULAR = 18
+LAST_WEEK = 22
+POST_NAMES = {19: "Wild Card", 20: "Divisional", 21: "Conference", 22: "Super Bowl"}
+POST_SHORT = {19: "WC", 20: "DIV", 21: "CONF", 22: "SB"}
+ESPN_POST_WEEK = {19: 1, 20: 2, 21: 3, 22: 5}   # ESPN week 4 is the Pro Bowl
+
+
+def week_name(week: int) -> str:
+    return POST_NAMES.get(week, f"Week {week}")
+
+
+def week_short(week: int) -> str:
+    return POST_SHORT.get(week, str(week))
+
 _session = requests.Session()
 _session.headers.update(UA)
 
@@ -50,8 +65,11 @@ def state() -> dict:
         if st["season_type"] == "pre":
             st["week"] = 1
         if st["season_type"] == "post":
-            st["week"] = 18
-        st["week"] = max(1, min(18, st["week"]))
+            w = st["week"]
+            st["week"] = LAST_REGULAR + w if w <= 4 else w
+        if st["season_type"] == "off":
+            st["week"] = LAST_WEEK
+        st["week"] = max(1, min(LAST_WEEK, st["week"]))
         db.set_setting("nfl_state", st)
     except Exception as e:   # offline: fall back to the last known state or a guess
         log.warning("NFL state unavailable: %s", e)
@@ -95,13 +113,18 @@ def sync_players() -> int:
 # ---------------------------------------------------------------- schedule
 
 def sync_games(season: int, week: int) -> int:
-    d = _get(ESPN, week=week, seasontype=2, dates=season)
+    if week > LAST_REGULAR:
+        d = _get(ESPN, week=ESPN_POST_WEEK[week], seasontype=3, dates=season)
+    else:
+        d = _get(ESPN, week=week, seasontype=2, dates=season)
     rows = []
     for e in d.get("events", []):
         comp = e["competitions"][0]
         teams = {c["homeAway"]: c for c in comp["competitors"]}
         if "home" not in teams or "away" not in teams:
             continue
+        if any(c["team"].get("abbreviation") in (None, "TBD", "AFC", "NFC") for c in teams.values()):
+            continue   # postseason games whose teams aren't known yet
         def ab(c):
             a = c["team"]["abbreviation"]
             return ESPN_TEAM_FIX.get(a, a)
@@ -125,7 +148,7 @@ def sync_games(season: int, week: int) -> int:
 
 
 def sync_season_games(season: int) -> None:
-    for w in range(1, 19):
+    for w in range(1, LAST_WEEK + 1):
         try:
             sync_games(season, w)
         except Exception as e:
@@ -137,7 +160,10 @@ def sync_season_games(season: int) -> None:
 
 def sync_stats(season: int, week: int, kind: str = "actual") -> int:
     path = "stats" if kind == "actual" else "projections"
-    data = _get(f"{SLEEPER}/{path}/nfl/regular/{season}/{week}")
+    if week > LAST_REGULAR:
+        data = _get(f"{SLEEPER}/{path}/nfl/post/{season}/{week - LAST_REGULAR}")
+    else:
+        data = _get(f"{SLEEPER}/{path}/nfl/regular/{season}/{week}")
     with db.ro() as con:
         known = {r["id"] for r in con.execute("SELECT id FROM players")}
     keep_prefix = ("pos_rank", "tm_", "adp_", "pos_adp")

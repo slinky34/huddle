@@ -6,7 +6,7 @@
 <div class="grid cards">
 {% for w in weeks %}{% if w.games or w.playoff %}
   <section class="card">
-    <h3>Week {{ w.week }} {% if w.playoff %}<span class="pill po">Playoffs</span>{% endif %}{% if w.final %}<span class="muted small"> · final</span>{% endif %}</h3>
+    <h3>{{ w.week|wkname }} {% if w.playoff %}<span class="pill po">Playoffs</span>{% endif %}{% if w.final %}<span class="muted small"> · final</span>{% endif %}</h3>
     {% for g in w.games %}
       <a class="sched" href="/league/{{ lg.id }}/matchup/{{ g.m.id }}">
         <span class="{{ 'b' if g.score and g.score[1] is not none and g.score[0] > g.score[1] }}{{ ' me' if mine and g.m.home_team == mine.id }}">{{ g.home.name }}</span>

@@ -5,10 +5,10 @@
 <form class="filters" method="get">
   <div class="seg">{% for p in ['', 'QB', 'RB', 'WR', 'TE', 'FLEX', 'K', 'DEF'] %}<a href="?pos={{ p }}&sort={{ sort }}&q={{ q }}" class="{{ 'on' if pos == p }}">{{ p or 'All' }}</a>{% endfor %}</div>
   <input name="q" value="{{ q }}" placeholder="Search players"><input type="hidden" name="pos" value="{{ pos }}">
-  <select name="sort" onchange="this.form.submit()"><option value="rank" {{ 'selected' if sort == 'rank' }}>Rank</option><option value="points" {{ 'selected' if sort == 'points' }}>Season points</option><option value="proj" {{ 'selected' if sort == 'proj' }}>Week {{ week }} projection</option></select>
+  <select name="sort" onchange="this.form.submit()"><option value="rank" {{ 'selected' if sort == 'rank' }}>Rank</option><option value="points" {{ 'selected' if sort == 'points' }}>Season points</option><option value="proj" {{ 'selected' if sort == 'proj' }}>{{ week|wkname }} projection</option></select>
 </form>
 <table class="card table">
-  <thead><tr><th>Player</th><th class="num">Wk {{ week }} proj</th><th class="num">Season</th><th></th></tr></thead>
+  <thead><tr><th>Player</th><th class="num">{{ week|wk }} proj</th><th class="num">Season</th><th></th></tr></thead>
   <tbody>
   {% for p in players %}
     <tr><td>{{ pcell(p, p.game, p.team and not p.game, lg, week) }}</td>

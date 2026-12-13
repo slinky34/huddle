@@ -61,7 +61,7 @@ def nfl_tick() -> None:
         ("stats", 120 if live else 1800, False, nfl.sync_stats, (season, week, "actual")),
         ("stats_prev", 6 * 3600, False, nfl.sync_stats, (season, week - 1, "actual")) if week > 1 else None,
         ("proj", 3 * 3600, False, nfl.sync_stats, (season, week, "proj")),
-        ("proj_next", 6 * 3600, False, nfl.sync_stats, (season, week + 1, "proj")) if week < 18 else None,
+        ("proj_next", 6 * 3600, False, nfl.sync_stats, (season, week + 1, "proj")) if week < nfl.LAST_WEEK else None,
     ]
     for job in jobs:
         if not job:

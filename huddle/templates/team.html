@@ -3,10 +3,10 @@
 {% block body %}
 <div class="pagehead">
   <div><h1>{{ team.name }}</h1><p class="muted">{{ team.owner or 'Computer-managed' }} · {{ roster_count }}/{{ lg.roster_size }} players</p></div>
-  {% if lg.draft_status == 'done' %}<div class="bigscore"><span>{{ total|pts }}</span><small>week {{ week }} · proj {{ '%.1f'|format(proj) }}</small></div>{% endif %}
+  {% if lg.draft_status == 'done' %}<div class="bigscore"><span>{{ total|pts }}</span><small>{{ week|wkname }} · proj {{ '%.1f'|format(proj) }}</small></div>{% endif %}
 </div>
 {% if lg.draft_status == 'done' %}
-<div class="weekbar">{% for w in weeks %}<a href="?week={{ w }}" class="{{ 'on' if w == week }}{{ ' po' if w > lg.last_regular_week }}">{{ w }}</a>{% endfor %}</div>
+<div class="weekbar">{% for w in weeks %}<a href="?week={{ w }}" class="{{ 'on' if w == week }}{{ ' po' if w > lg.last_regular_week }}" title="{{ w|wkname }}">{{ w|wk }}</a>{% endfor %}</div>
 <form method="post" action="/league/{{ lg.id }}/team/{{ team.id }}/lineup" class="card lineup">
   <input type="hidden" name="week" value="{{ week }}">
   <table class="table">

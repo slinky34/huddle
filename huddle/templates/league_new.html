@@ -15,14 +15,15 @@
     <label>Starting lineup <input name="slots" value="QB,RB,RB,WR,WR,TE,FLEX,K,DEF"><small>Comma-separated: {{ slot_types|join(', ') }}</small></label>
     <div class="row3">
       <label>Bench spots <input name="bench_size" type="number" min="0" max="12" value="6"></label>
-      <label>First week <input name="start_week" type="number" min="1" max="17" value="1"></label>
-      <label>Regular season weeks <input name="regular_weeks" type="number" min="1" max="17" value="14"></label>
+      <label>First week <input name="start_week" type="number" min="1" max="22" value="1"></label>
+      <label>Regular season weeks <input name="regular_weeks" type="number" min="1" max="22" value="14"></label>
     </div>
     <div class="row3">
       <label>Playoff teams <select name="playoff_teams"><option value="0">No playoffs</option><option value="2">2 (one final week)</option><option value="4" selected>4 (two weeks)</option><option value="6">6 (three weeks, top 2 get byes)</option></select></label>
       <label>Season <input name="season" type="number" value="{{ state.season }}"></label>
     </div>
-    <p class="muted small">It's week {{ state.week }} of the {{ state.season }} season. A league that starts in an earlier week scores those weeks from real results, which is handy for trying things out.</p>
+    <p class="muted small">Weeks 1–18 are the NFL regular season, then 19 Wild Card, 20 Divisional, 21 Conference and 22 Super Bowl, so a league can run all the way through the Super Bowl. Two teams is enough; with 2 playoff teams the final is one week.</p>
+    <p class="muted small">It's {{ state.week|wkname }} of the {{ state.season }} season. A league that starts in an earlier week scores those weeks from real results, which is handy for trying things out.</p>
     <button class="btn primary">Create league</button>
   </form>
 </section>
