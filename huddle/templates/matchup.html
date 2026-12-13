@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_player.html" import pcell %}{% block title %}Week {{ m.week }} matchup{% endblock %}
+{% block head %}{% if live %}<meta http-equiv="refresh" content="60">{% endif %}{% endblock %}
+{% block leaguenav %}{% include "_league_nav.html" %}{% endblock %}
+{% block body %}
+<p><a href="/league/{{ lg.id }}?week={{ m.week }}">← Week {{ m.week }}</a> {% if live %}<span class="muted">· <span class="dot live"></span> live, refreshes every minute</span>{% elif complete %}<span class="muted">· final</span>{% endif %}</p>
+<div class="vs">
+  {% for s in sides %}
+  <div class="vs-team {{ 'win' if complete and sides|length == 2 and s.total == (sides|map(attribute='total')|max) }}">
+    <a href="/league/{{ lg.id }}/team/{{ s.team.id }}?week={{ m.week }}">{{ s.team.name }}</a>
+    <div class="vs-score">{{ s.total|pts }}</div><div class="muted small">projected {{ '%.1f'|format(s.proj) }}</div>
+  </div>
+  {% if loop.first and sides|length == 2 %}<div class="vs-mid">vs</div>{% endif %}
+  {% endfor %}
+</div>
+<div class="card">
+<table class="table mtable">
+  <tbody>
+  {% for i in range(sides[0].rows|length) %}
+    {% set a = sides[0].rows[i] %}{% set b = sides[1].rows[i] if sides|length == 2 else none %}
+    <tr>
+      <td>{{ pcell(a.player, a.game, a.bye, lg, m.week) }}</td>
+      <td class="num"><b>{{ a.points|pts }}</b><div class="muted small">{{ '%.1f'|format(a.proj) }}</div></td>
+      <td class="slotmid"><span class="slot">{{ a.slot }}</span></td>
+      {% if b %}<td class="num"><b>{{ b.points|pts }}</b><div class="muted small">{{ '%.1f'|format(b.proj) }}</div></td>
+      <td>{{ pcell(b.player, b.game, b.bye, lg, m.week) }}</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% set p = request.url.path %}
+<a href="/league/{{ lg.id }}" class="{{ 'on' if p == '/league/' ~ lg.id }}">{{ lg.name }}</a>
+{% if mine %}<a href="/league/{{ lg.id }}/team/{{ mine.id }}" class="{{ 'on' if '/team/' in p }}">My team</a>{% endif %}
+{% if lg.draft_status != 'done' %}<a href="/league/{{ lg.id }}/draft" class="{{ 'on' if '/draft' in p }}">Draft{% if lg.draft_status == 'drafting' %} <span class="dot live"></span>{% endif %}</a>{% endif %}
+<a href="/league/{{ lg.id }}/players" class="{{ 'on' if '/players' in p }}">Players</a>
+<a href="/league/{{ lg.id }}/schedule" class="{{ 'on' if '/schedule' in p }}">Schedule</a>
+{% if lg.draft_status == 'done' %}<a href="/league/{{ lg.id }}/draft" class="{{ 'on' if '/draft' in p }}">Draft results</a>{% endif %}
+{% if is_comm %}<a href="/league/{{ lg.id }}/settings" class="{{ 'on' if '/settings' in p }}">Settings</a>{% endif %}

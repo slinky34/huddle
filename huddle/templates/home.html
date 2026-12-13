@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Leagues{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><h1>Your leagues</h1><p class="muted">{{ state.season }} NFL season · week {{ state.week }}</p></div>
+  <a class="btn primary" href="/leagues/new">New league</a>
+</div>
+{% if leagues %}
+<div class="grid cards">
+  {% for l in leagues %}
+  <a class="card league-card" href="/league/{{ l.id }}">
+    <div class="lc-top"><span class="season">{{ l.season }}</span>
+      <span class="pill {{ l.draft_status }}">{{ {'predraft':'Pre-draft','drafting':'Drafting now','done':'Week ' ~ l.week}[l.draft_status] }}</span></div>
+    <h2>{{ l.name }}</h2>
+    <p class="muted">{{ l.team_name or 'Commissioner' }} · {{ l.teams }}/{{ l.size }} teams · {{ {'standard':'Standard','half':'Half PPR','ppr':'PPR'}.get(l.scoring_preset, 'Custom') }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<section class="card empty">
+  <h2>No leagues yet</h2>
+  <p class="muted">Start one and send your friends the invite link. Short on friends? Fill the empty spots with computer teams.</p>
+  <a class="btn primary" href="/leagues/new">Create a league</a>
+</section>
+{% endif %}
+{% endblock %}

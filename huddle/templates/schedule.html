@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Schedule{% endblock %}
+{% block leaguenav %}{% include "_league_nav.html" %}{% endblock %}
+{% block body %}
+<h1>Schedule</h1>
+{% if lg.draft_status != 'done' %}<p class="card muted pad">The schedule is made when the draft ends.</p>{% endif %}
+<div class="grid cards">
+{% for w in weeks %}{% if w.games or w.playoff %}
+  <section class="card">
+    <h3>Week {{ w.week }} {% if w.playoff %}<span class="pill po">Playoffs</span>{% endif %}{% if w.final %}<span class="muted small"> · final</span>{% endif %}</h3>
+    {% for g in w.games %}
+      <a class="sched" href="/league/{{ lg.id }}/matchup/{{ g.m.id }}">
+        <span class="{{ 'b' if g.score and g.score[1] is not none and g.score[0] > g.score[1] }}{{ ' me' if mine and g.m.home_team == mine.id }}">{{ g.home.name }}</span>
+        <span class="muted">{% if g.score and g.score[1] is not none %}{{ '%.1f'|format(g.score[0]) }} – {{ '%.1f'|format(g.score[1]) }}{% else %}vs{% endif %}</span>
+        <span class="{{ 'b' if g.score and g.score[1] is not none and g.score[1] > g.score[0] }}{{ ' me' if mine and g.m.away_team == mine.id }}">{{ g.away.name if g.away else 'Bye' }}</span>
+      </a>
+    {% else %}<p class="muted small">Set when the week before is final.</p>{% endfor %}
+  </section>
+{% endif %}{% endfor %}
+</div>
+{% endblock %}

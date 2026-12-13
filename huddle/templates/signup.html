@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Create account{% endblock %}
+{% block body %}
+<section class="card narrow auth">
+  {% if first %}<h1>Welcome to Huddle</h1><p class="muted">Create the first account. It becomes the admin.</p>
+  {% elif league %}<h1>Join {{ league.name }}</h1><p class="muted">Create an account, then pick your team name.</p>
+  {% else %}<h1>Create account</h1>{% endif %}
+  <form method="post" action="/signup" class="stack">
+    <input type="hidden" name="invite" value="{{ invite }}">
+    <label>Username <input name="username" autocomplete="username" required maxlength="40" autofocus></label>
+    <label>Display name <input name="display_name" maxlength="60" placeholder="What the league calls you"></label>
+    <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn primary">Create account</button>
+  </form>
+  {% if plex %}<div class="or"><span>or</span></div>
+  <a class="btn plex" href="/auth/plex/start?invite={{ invite }}">Continue with Plex</a>{% endif %}
+  {% if not first %}<p class="muted small">Already have an account? <a href="/login?next=/join/{{ invite }}">Sign in</a></p>{% endif %}
+</section>
+{% endblock %}

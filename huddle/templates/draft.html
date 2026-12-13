@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Draft · {{ lg.name }}{% endblock %}
+{% block leaguenav %}{% include "_league_nav.html" %}{% endblock %}
+{% block body %}
+<div id="draft" data-league="{{ lg.id }}">
+  <div class="clock card" id="clock">Loading the draft room…</div>
+  {% if is_comm %}
+  <div class="comm">
+    {% if lg.draft_status == 'predraft' %}
+      <form method="post" action="/league/{{ lg.id }}/draft/start" onsubmit="return confirm('Start the draft now? The order is randomized.')"><button class="btn primary">Start the draft</button></form>
+      <span class="muted small">{{ teams|length }}/{{ lg.size }} teams. The draft order is random. Computer teams pick by themselves.</span>
+    {% elif lg.draft_status == 'drafting' %}
+      <form method="post" action="/league/{{ lg.id }}/draft/{{ 'resume' if lg.draft_paused else 'pause' }}"><button class="btn">{{ 'Resume' if lg.draft_paused else 'Pause' }}</button></form>
+      <form method="post" action="/league/{{ lg.id }}/draft/undo" onsubmit="return confirm('Undo the last pick?')"><button class="btn">Undo last pick</button></form>
+      <label class="check"><input type="checkbox" id="forTeam"> Pick for the team on the clock</label>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="draftgrid">
+    <section class="card avail">
+      <div class="filters tight">
+        <div class="seg" id="posSeg">{% for p in ['', 'QB', 'RB', 'WR', 'TE', 'FLEX', 'K', 'DEF'] %}<a href="#" data-pos="{{ p }}" class="{{ 'on' if not p }}">{{ p or 'All' }}</a>{% endfor %}</div>
+        <input id="q" placeholder="Search">
+      </div>
+      <div id="avail" class="list"></div>
+    </section>
+    <section class="card board-wrap"><div id="board" class="board"></div></section>
+    <aside class="card mine">
+      <h3>My team</h3>
+      {% if mine %}<label class="check"><input type="checkbox" id="auto"> Autodraft for me</label>{% endif %}
+      <div id="myroster"></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/draft.js?v={{ asset_v }}"></script>{% endblock %}

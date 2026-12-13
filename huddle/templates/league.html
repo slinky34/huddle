@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% block title %}{{ lg.name }}{% endblock %}
+{% block head %}{% if live %}<meta http-equiv="refresh" content="60">{% endif %}{% endblock %}
+{% block leaguenav %}{% include "_league_nav.html" %}{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><h1>{{ lg.name }}</h1>
+  <p class="muted">{{ lg.season }} · {{ teams|length }}/{{ lg.size }} teams · weeks {{ lg.start_week }}–{{ lg.last_week }}{% if lg.playoff_teams %} · top {{ lg.playoff_teams }} make the playoffs{% endif %}</p></div>
+  {% if mine %}<a class="btn" href="/league/{{ lg.id }}/team/{{ mine.id }}">Set lineup</a>{% endif %}
+</div>
+
+{% if champ %}<div class="banner gold">🏆 {{ champ.name }} won the {{ lg.season }} championship.</div>{% endif %}
+
+{% if lg.draft_status == 'predraft' %}
+<section class="card">
+  <h2>Getting ready</h2>
+  <p>{{ teams|length }} of {{ lg.size }} teams have joined. {% if is_comm %}Send this link to your league:{% endif %}</p>
+  {% if is_comm %}<div class="copy"><input readonly value="{{ invite_url }}" onclick="this.select()"><button class="btn" onclick="navigator.clipboard.writeText('{{ invite_url }}');this.textContent='Copied'">Copy</button></div>
+  <p class="muted small">Empty spots can be filled with computer teams in <a href="/league/{{ lg.id }}/settings">Settings</a>. Start the draft from the <a href="/league/{{ lg.id }}/draft">Draft room</a> when everyone's in.</p>{% endif %}
+  <ul class="teamlist">{% for t in teams %}<li><b>{{ t.name }}</b> <span class="muted">{{ t.owner or 'Computer' }}</span></li>{% endfor %}</ul>
+</section>
+{% elif lg.draft_status == 'drafting' %}
+<section class="card banner-live"><h2><span class="dot live"></span> The draft is on</h2><p><a class="btn primary" href="/league/{{ lg.id }}/draft">Go to the draft room</a></p></section>
+{% else %}
+<div class="weekbar">
+  {% for w in weeks %}<a href="?week={{ w }}" class="{{ 'on' if w == week }}{{ ' po' if w > lg.last_regular_week }}">{{ w }}</a>{% endfor %}
+</div>
+<div class="two">
+  <section>
+    <h2 class="sec">Week {{ week }} <span class="muted">· {{ phase }}{% if complete %} · final{% elif live %} · <span class="dot live"></span> live{% elif week > cur %} · upcoming{% endif %}</span></h2>
+    {% if not games %}<p class="card muted">{% if week > lg.last_regular_week %}Playoff matchups appear once the week before is final.{% else %}No games this week.{% endif %}</p>{% endif %}
+    {% for g in games %}
+    <a class="card matchup {{ 'mine' if mine and (g.m.home_team == mine.id or g.m.away_team == mine.id) }}" href="/league/{{ lg.id }}/matchup/{{ g.m.id }}">
+      <div class="side {{ 'win' if complete and g.ap is not none and g.hp > g.ap }}"><span class="tname">{{ g.home.name }}</span><span class="score">{{ g.hp|pts }}</span>{% if not complete %}<span class="proj">proj {{ '%.1f'|format(g.hproj) }}</span>{% endif %}</div>
+      {% if g.away %}
+      <div class="side {{ 'win' if complete and g.ap > g.hp }}"><span class="tname">{{ g.away.name }}</span><span class="score">{{ g.ap|pts }}</span>{% if not complete %}<span class="proj">proj {{ '%.1f'|format(g.aproj) }}</span>{% endif %}</div>
+      {% else %}<div class="side muted"><span class="tname">Bye</span></div>{% endif %}
+    </a>
+    {% endfor %}
+  </section>
+  <section>
+    <h2 class="sec">Standings</h2>
+    <table class="card table">
+      <thead><tr><th></th><th>Team</th><th>W-L{% if table|selectattr('t')|list %}-T{% endif %}</th><th class="num">PF</th><th class="num">PA</th><th></th></tr></thead>
+      <tbody>
+      {% for r in table %}
+      <tr class="{{ 'cut' if lg.playoff_teams and loop.index == lg.playoff_teams }}{{ ' me' if mine and r.team.id == mine.id }}">
+        <td class="muted">{{ r.seed }}</td>
+        <td><a href="/league/{{ lg.id }}/team/{{ r.team.id }}">{{ r.team.name }}</a><div class="muted small">{{ r.team.owner or 'Computer' }}</div></td>
+        <td>{{ r.w }}-{{ r.l }}{% if r.t %}-{{ r.t }}{% endif %}</td>
+        <td class="num">{{ '%.1f'|format(r.pf) }}</td><td class="num">{{ '%.1f'|format(r.pa) }}</td>
+        <td class="streak">{% for c in r.streak %}<i class="{{ c }}"></i>{% endfor %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if lg.playoff_teams %}<p class="muted small">The line marks the playoff cut. Ties break on points for.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+
+<section>
+  <h2 class="sec">Activity</h2>
+  <ul class="card activity">
+    {% for a in activity %}<li><span class="when">{{ a.made_at|when }}</span> {% if a.team %}<b>{{ a.team }}</b> {% endif %}{{ a.detail }}</li>{% else %}<li class="muted">Nothing yet.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

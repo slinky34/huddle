@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}New league{% endblock %}
+{% block body %}
+<section class="card narrow wide">
+  <h1>New league</h1>
+  <form method="post" class="stack">
+    <div class="row2">
+      <label>League name <input name="name" required maxlength="60" placeholder="Sunday Funday"></label>
+      <label>Your team name <input name="team_name" required maxlength="40"></label>
+    </div>
+    <div class="row3">
+      <label>Teams <input name="size" type="number" min="2" max="20" value="10"></label>
+      <label>Scoring <select name="scoring_preset"><option value="half" selected>Half PPR</option><option value="ppr">Full PPR</option><option value="standard">Standard</option></select></label>
+      <label>Seconds per pick <input name="pick_seconds" type="number" min="0" max="600" value="90"><small>0 = no clock</small></label>
+    </div>
+    <label>Starting lineup <input name="slots" value="QB,RB,RB,WR,WR,TE,FLEX,K,DEF"><small>Comma-separated: {{ slot_types|join(', ') }}</small></label>
+    <div class="row3">
+      <label>Bench spots <input name="bench_size" type="number" min="0" max="12" value="6"></label>
+      <label>First week <input name="start_week" type="number" min="1" max="17" value="1"></label>
+      <label>Regular season weeks <input name="regular_weeks" type="number" min="1" max="17" value="14"></label>
+    </div>
+    <div class="row3">
+      <label>Playoff teams <select name="playoff_teams"><option value="0">No playoffs</option><option value="2">2 (one final week)</option><option value="4" selected>4 (two weeks)</option><option value="6">6 (three weeks, top 2 get byes)</option></select></label>
+      <label>Season <input name="season" type="number" value="{{ state.season }}"></label>
+    </div>
+    <p class="muted small">It's week {{ state.week }} of the {{ state.season }} season. A league that starts in an earlier week scores those weeks from real results, which is handy for trying things out.</p>
+    <button class="btn primary">Create league</button>
+  </form>
+</section>
+{% endblock %}

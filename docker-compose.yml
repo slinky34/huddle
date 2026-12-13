@@ -1,0 +1,32 @@
+# Huddle: self-hosted fantasy football.
+#   docker compose up -d        (builds from this folder)
+# Then open http://<this machine>:8460 and create the first account (it becomes the admin).
+services:
+  huddle:
+    build: .
+    image: ghcr.io/slinky34/huddle:latest
+    container_name: huddle
+    restart: unless-stopped
+    ports:
+      - "8460:8460"
+    environment:
+      TZ: "America/New_York"          # kickoff times are shown in this time zone
+      # The address people use to reach Huddle, used for invite links and Plex sign-in,
+      # e.g. https://football.example.com. Leave empty to use whatever address the browser used.
+      PUBLIC_URL: ""
+      # "true" or "false" to force Sign in with Plex on or off. Empty = toggle in Admin (on by default).
+      PLEX_SIGNIN: ""
+      # Set to "true" when Huddle is served over HTTPS (behind a reverse proxy).
+      COOKIE_SECURE: "false"
+    volumes:
+      - huddle-data:/data
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+
+volumes:
+  huddle-data:
+    name: huddle-data

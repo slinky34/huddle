@@ -1,0 +1,10 @@
+{% macro pcell(p, game, bye, lg, week) -%}
+{% if p %}
+<div class="pl"><span class="pos {{ p.position }}">{{ p.position }}</span>
+  <div><div class="pname">{{ p.name }}{% if p.injury %} <span class="inj">{{ p.injury[:1] if p.injury|length > 4 else p.injury }}</span>{% endif %}</div>
+  <div class="muted small">{{ p.team or 'FA' }} ·
+  {% if bye %}bye{% elif game %}{% set home = game.home == p.team %}{{ 'vs' if home else '@' }} {{ game.away if home else game.home }} ·
+    {% if game.state == 'pre' %}{{ game.kickoff|kick }}{% elif game.state == 'in' %}<span class="live-t">{{ game.detail }}</span>{% else %}{{ game.detail }} {{ game.home_score if home else game.away_score }}-{{ game.away_score if home else game.home_score }}{% endif %}
+  {% endif %}</div></div></div>
+{% else %}<div class="pl empty-slot">Empty</div>{% endif %}
+{%- endmacro %}

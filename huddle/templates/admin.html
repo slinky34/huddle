@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block body %}
+<h1>Admin</h1>
+<div class="two">
+<section class="card pad">
+  <h2>NFL data</h2>
+  <p>{{ state.season }} season, week {{ state.week }}. {{ counts.players }} players, {{ counts.games }} games, {{ counts.stats }} stat lines, {{ counts.leagues }} leagues.</p>
+  <ul class="muted small">
+    <li>Players: {{ synced.players_synced_at or 'not yet' }}</li>
+    <li>Schedule: {{ synced.schedule_synced_at or 'not yet' }}</li>
+    <li>Stats: {% if synced.actual_synced %}week {{ synced.actual_synced.week }} at {{ synced.actual_synced.at }}{% else %}not yet{% endif %}</li>
+    <li>Projections: {% if synced.proj_synced %}week {{ synced.proj_synced.week }} at {{ synced.proj_synced.at }}{% else %}not yet{% endif %}</li>
+  </ul>
+  <p class="muted small">Stats refresh every 2 minutes while games are on and every 30 minutes otherwise.</p>
+  <form method="post"><input type="hidden" name="action" value="sync"><button class="btn">Refresh everything now</button></form>
+</section>
+<form method="post" class="card pad stack">
+  <h2>Sign-in</h2>
+  <input type="hidden" name="action" value="settings">
+  <label class="check"><input type="checkbox" name="plex" {{ 'checked' if plex }} {{ 'disabled' if plex_env }}> Allow “Sign in with Plex”{% if plex_env %} <span class="muted small">(set by PLEX_SIGNIN)</span>{% endif %}</label>
+  <label class="check"><input type="checkbox" name="signup" {{ 'checked' if open_signup }}> Anyone can create an account (otherwise only people with a league invite link)</label>
+  <button class="btn">Save</button>
+</form>
+</div>
+<section class="card pad">
+  <h2>People</h2>
+  {% if temp %}<div class="flash ok">Temporary password for user {{ temp[0] }}: <code>{{ temp[1] }}</code> (shown once)</div>{% endif %}
+  <table class="table">
+    <thead><tr><th>User</th><th>Sign-in</th><th>Joined</th><th></th></tr></thead>
+    <tbody>{% for u in users %}
+      <tr><td><b>{{ u.display_name }}</b> <span class="muted">@{{ u.username }}</span>{% if u.is_admin %} <span class="pill">admin</span>{% endif %}</td>
+      <td class="muted">{{ 'Plex' if u.plex_id }}{{ ' + ' if u.plex_id and u.password_hash }}{{ 'password' if u.password_hash }}</td>
+      <td class="muted small">{{ u.created_at|when }}</td>
+      <td class="num">{% if u.id != user.id %}
+        <form method="post" class="inline"><input type="hidden" name="user_id" value="{{ u.id }}">
+          <button class="btn small" name="action" value="reset">Reset password</button>
+          <button class="btn small" name="action" value="{{ 'remove_admin' if u.is_admin else 'make_admin' }}">{{ 'Remove admin' if u.is_admin else 'Make admin' }}</button>
+          <button class="btn small danger-ghost" name="action" value="delete" onclick="return confirm('Delete {{ u.display_name }}?')">Delete</button>
+        </form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}

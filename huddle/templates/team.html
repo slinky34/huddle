@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% from "_player.html" import pcell %}{% block title %}{{ team.name }}{% endblock %}
+{% block leaguenav %}{% include "_league_nav.html" %}{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><h1>{{ team.name }}</h1><p class="muted">{{ team.owner or 'Computer-managed' }} · {{ roster_count }}/{{ lg.roster_size }} players</p></div>
+  {% if lg.draft_status == 'done' %}<div class="bigscore"><span>{{ total|pts }}</span><small>week {{ week }} · proj {{ '%.1f'|format(proj) }}</small></div>{% endif %}
+</div>
+{% if lg.draft_status == 'done' %}
+<div class="weekbar">{% for w in weeks %}<a href="?week={{ w }}" class="{{ 'on' if w == week }}{{ ' po' if w > lg.last_regular_week }}">{{ w }}</a>{% endfor %}</div>
+<form method="post" action="/league/{{ lg.id }}/team/{{ team.id }}/lineup" class="card lineup">
+  <input type="hidden" name="week" value="{{ week }}">
+  <table class="table">
+    <thead><tr><th>Slot</th><th>Player</th><th class="num">Proj</th><th class="num">Pts</th></tr></thead>
+    <tbody>
+    {% for r in rows %}{% set i = loop.index0 %}
+      <tr class="{{ 'locked' if r.locked }}">
+        <td><span class="slot">{{ r.slot }}</span></td>
+        <td>{% if can_edit and not r.locked %}
+          <select name="slot{{ i }}" class="slotpick">
+            <option value="">— Empty —</option>
+            {% for p in options[i] %}{% if not locks.get(p.id) or (r.player and p.id == r.player.id) %}<option value="{{ p.id }}" {{ 'selected' if r.player and p.id == r.player.id }}>{{ p.name }} · {{ p.position }} {{ p.team or 'FA' }}</option>{% endif %}{% endfor %}
+          </select>
+          <div class="under">{{ pcell(r.player, r.game, r.bye, lg, week) }}</div>
+        {% else %}{% if can_edit %}<input type="hidden" name="slot{{ i }}" value="{{ r.player.id if r.player else '' }}">{% endif %}{{ pcell(r.player, r.game, r.bye, lg, week) }}{% if r.locked %}<span class="lock" title="Game has started">🔒</span>{% endif %}{% endif %}</td>
+        <td class="num muted">{{ '%.1f'|format(r.proj) }}</td>
+        <td class="num"><b>{{ r.points|pts }}</b></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if can_edit %}<div class="actions"><button class="btn primary">Save lineup</button> <button class="btn" name="auto" value="1">Auto-set best lineup</button></div>
+  {% elif week < cur %}<p class="muted small pad">This week is over.</p>{% endif %}
+</form>
+{% endif %}
+<h2 class="sec">{{ 'Bench' if lg.draft_status == 'done' else 'Roster' }}</h2>
+<table class="card table">
+  <thead><tr><th>Player</th><th class="num">Proj</th><th class="num">Pts</th>{% if mine and mine.id == team.id and lg.draft_status == 'done' %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for b in bench %}
+  <tr><td>{{ pcell(b.player, b.game, b.bye, lg, week) }}</td><td class="num muted">{{ '%.1f'|format(b.proj) }}</td><td class="num">{{ b.points|pts }}</td>
+  {% if mine and mine.id == team.id and lg.draft_status == 'done' %}<td class="num"><form method="post" action="/league/{{ lg.id }}/add" onsubmit="return confirm('Drop {{ b.player.name }}?')"><input type="hidden" name="drop" value="{{ b.player.id }}"><button class="btn small danger-ghost">Drop</button></form></td>{% endif %}</tr>
+  {% else %}<tr><td class="muted" colspan="4">Nobody on the bench.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% if mine and mine.id == team.id or is_comm %}
+<details class="card pad"><summary>Team settings</summary>
+  <form method="post" action="/league/{{ lg.id }}/team/{{ team.id }}/settings" class="inline"><input name="name" value="{{ team.name }}" maxlength="40"><button class="btn">Rename</button></form>
+</details>
+{% endif %}
+<p class="muted small">Players lock when their game kicks off. Lineups carry over from the week before.</p>
+{% endblock %}

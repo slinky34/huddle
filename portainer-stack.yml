@@ -1,0 +1,28 @@
+# Huddle for Portainer: Stacks > Add stack > Web editor, paste this in, Deploy.
+# Then open http://<docker host>:8460 and create the first account (it becomes the admin).
+# Update: open the stack > "Pull and redeploy" (or "Update the stack" with "Re-pull image" on).
+# Leagues, teams and stats live in the "huddle-data" volume, which updates never touch.
+services:
+  huddle:
+    image: ghcr.io/slinky34/huddle:latest
+    container_name: huddle
+    restart: unless-stopped
+    ports:
+      - "${HUDDLE_PORT:-8460}:8460"
+    environment:
+      TZ: ${TZ:-America/New_York}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      PLEX_SIGNIN: ${PLEX_SIGNIN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    volumes:
+      - huddle-data:/data
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+
+volumes:
+  huddle-data:
+    name: huddle-data

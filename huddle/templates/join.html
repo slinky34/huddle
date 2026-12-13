@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Join {{ lg.name }}{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>Join {{ lg.name }}</h1>
+  {% if full %}<p>This league is full.</p>{% else %}
+  <form method="post" class="stack">
+    <label>Team name <input name="team_name" maxlength="40" required autofocus></label>
+    {% if bots %}<label>Take over a computer team <select name="take"><option value="0">{{ 'No, add a new team' if lg.draft_status == 'predraft' else 'Choose one' }}</option>{% for b in bots %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></label>{% endif %}
+    <button class="btn primary">Join league</button>
+  </form>{% endif %}
+</section>
+{% endblock %}

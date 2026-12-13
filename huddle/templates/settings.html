@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% block title %}Settings · {{ lg.name }}{% endblock %}
+{% block leaguenav %}{% include "_league_nav.html" %}{% endblock %}
+{% block body %}
+{% set pre = lg.draft_status == 'predraft' %}
+<h1>League settings</h1>
+<section class="card pad">
+  <h2>Invite link</h2>
+  <div class="copy"><input readonly value="{{ invite_url }}" onclick="this.select()"><button class="btn" type="button" onclick="navigator.clipboard.writeText('{{ invite_url }}');this.textContent='Copied'">Copy</button></div>
+  <form method="post" class="inline"><input type="hidden" name="action" value="new_invite"><button class="btn small">Make a new link</button><span class="muted small"> The old one stops working.</span></form>
+</section>
+
+<section class="card pad">
+  <h2>Teams ({{ teams|length }}/{{ lg.size }})</h2>
+  <ul class="teamlist">{% for t in teams %}<li><b>{{ t.name }}</b> <span class="muted">{{ t.owner or 'Computer' }}</span>
+    {% if pre and (not mine or t.id != mine.id) %}<form method="post" class="inline" onsubmit="return confirm('Remove {{ t.name }}?')"><input type="hidden" name="action" value="remove_team"><input type="hidden" name="team_id" value="{{ t.id }}"><button class="btn small danger-ghost">Remove</button></form>{% endif %}</li>{% endfor %}</ul>
+  {% if pre and teams|length < lg.size %}
+  <form method="post" class="inline"><input type="hidden" name="action" value="add_bot"><button class="btn small">Add a computer team</button></form>
+  <form method="post" class="inline"><input type="hidden" name="action" value="fill_bots"><button class="btn small">Fill every empty spot</button></form>
+  <p class="muted small">Computer teams draft and set lineups on their own. A friend can take one over later from the invite link.</p>
+  {% endif %}
+</section>
+
+<form method="post" class="card pad stack">
+  <input type="hidden" name="action" value="save">
+  <h2>Basics</h2>
+  <div class="row3">
+    <label>Name <input name="name" value="{{ lg.name }}" maxlength="60"></label>
+    <label>Seconds per pick <input name="pick_seconds" type="number" min="0" max="600" value="{{ lg.pick_seconds }}"></label>
+    <label>Teams <input name="size" type="number" min="2" max="20" value="{{ lg.size }}" {{ 'disabled' if not pre }}></label>
+  </div>
+  <label>Starting lineup <input name="slots" value="{{ lg.roster_slots|join(',') }}" {{ 'disabled' if not pre }}><small>{{ slot_types|join(', ') }}</small></label>
+  <div class="row3">
+    <label>Bench spots <input name="bench_size" type="number" min="0" max="12" value="{{ lg.bench_size }}" {{ 'disabled' if not pre }}></label>
+    <label>First week <input name="start_week" type="number" min="1" max="17" value="{{ lg.start_week }}" {{ 'disabled' if not pre }}></label>
+    <label>Regular season weeks <input name="regular_weeks" type="number" min="1" max="17" value="{{ lg.regular_weeks }}" {{ 'disabled' if not pre }}></label>
+  </div>
+  <label>Playoff teams <select name="playoff_teams" {{ 'disabled' if not pre }}>{% for n, t in [(0,'No playoffs'),(2,'2'),(4,'4'),(6,'6 (top 2 get byes)')] %}<option value="{{ n }}" {{ 'selected' if lg.playoff_teams == n }}>{{ t }}</option>{% endfor %}</select></label>
+  {% if not pre %}<p class="muted small">Roster and season settings are locked once the draft starts.</p>{% endif %}
+  <h2>Scoring</h2>
+  <div class="scoring">
+    {% for key, label in labels.items() %}<label>{{ label }} <input name="s_{{ key }}" type="number" step="0.01" value="{{ lg.scoring.get(key, 0) }}"></label>{% endfor %}
+  </div>
+  <button class="btn primary">Save settings</button>
+</form>
+
+{% if lg.draft_status == 'done' %}
+<form method="post" class="card pad" onsubmit="return confirm('Make a brand new schedule? Results so far are recalculated against it.')">
+  <input type="hidden" name="action" value="reschedule"><h2>Schedule</h2><button class="btn">Regenerate schedule</button>
+</form>
+{% endif %}
+
+<form method="post" class="card pad danger">
+  <input type="hidden" name="action" value="delete">
+  <h2>Delete league</h2>
+  <p class="muted small">This removes every team, pick and lineup. Type <b>{{ lg.name }}</b> to confirm.</p>
+  <div class="inline"><input name="confirm" autocomplete="off"><button class="btn danger">Delete</button></div>
+</form>
+{% endblock %}

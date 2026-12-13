@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Account{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>Your account</h1>
+  <p class="muted">Signed in as <b>{{ u.username }}</b>{% if u.plex_username %} · Plex: {{ u.plex_username }}{% endif %}</p>
+  <form method="post" class="stack">
+    <label>Display name <input name="display_name" value="{{ u.display_name }}" maxlength="60"></label>
+    {% if u.password_hash %}<label>Current password <input name="current" type="password" autocomplete="current-password"></label>{% endif %}
+    <label>{{ 'New password' if u.password_hash else 'Set a password (optional)' }} <input name="new" type="password" minlength="8" autocomplete="new-password"></label>
+    <button class="btn primary">Save</button>
+  </form>
+</section>
+{% endblock %}
