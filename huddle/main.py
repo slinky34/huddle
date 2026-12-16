@@ -199,13 +199,20 @@ def login_page(request: Request, next: str = "/"):
 
 @app.post("/login")
 def login_post(request: Request, username: str = Form(...), password: str = Form(...), next: str = Form("/")):
+    username = username.strip()
+    ip = request.client.host if request.client else "?"
+    if auth.login_blocked(username, ip):
+        flash(request, "Too many failed sign-ins. Wait 15 minutes and try again.", "err")
+        return back("/login?next=" + quote(auth.safe_next(next)))
     with db.ro() as con:
-        u = con.execute("SELECT * FROM users WHERE username=?", (username.strip(),)).fetchone()
-    if not u or not auth.check_password(password, u["password_hash"]):
+        u = con.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
+    if not auth.check_password(password, u["password_hash"] if u else None):
+        auth.record_failure(username, ip)
         flash(request, "That username and password don't match.", "err")
-        return back("/login?next=" + quote(next))
+        return back("/login?next=" + quote(auth.safe_next(next)))
+    auth.clear_failures(username)
     login(request, u["id"])
-    return back(next if next.startswith("/") and not next.startswith("//") else "/")
+    return back(auth.safe_next(next))
 
 
 @app.post("/logout")
