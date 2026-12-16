@@ -5,7 +5,7 @@
 <div class="pagehead">
   <div><h1>{{ lg.name }}</h1>
   <p class="muted">{{ lg.season }} · {{ teams|length }}/{{ lg.size }} teams · weeks {{ lg.start_week }}–{{ lg.last_week }}{% if lg.playoff_teams %} · top {{ lg.playoff_teams }} make the playoffs{% endif %}</p></div>
-  {% if mine %}<a class="btn" href="/league/{{ lg.id }}/team/{{ mine.id }}">Set lineup</a>{% endif %}
+  {% if mine %}<a class="btn" href="/league/{{ lg.id }}/team/{{ mine.id }}">Set lineup</a>{% elif is_comm %}<span class="pill">Commissioner only</span>{% endif %}
 </div>
 
 {% if champ %}<div class="banner gold">🏆 {{ champ.name }} won the {{ lg.season }} championship.</div>{% endif %}

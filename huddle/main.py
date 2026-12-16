@@ -365,7 +365,8 @@ def new_league(request: Request):
 
 
 @app.post("/leagues/new")
-def new_league_post(request: Request, name: str = Form(...), team_name: str = Form(...), size: int = Form(10),
+def new_league_post(request: Request, name: str = Form(...), team_name: str = Form(""), plays: str = Form(""),
+                    size: int = Form(10),
                     scoring_preset: str = Form("half"), start_week: int = Form(1), regular_weeks: int = Form(14),
                     playoff_teams: int = Form(4), pick_seconds: int = Form(90), bench_size: int = Form(6),
                     slots: str = Form(",".join(league.DEFAULT_SLOTS)), season: int = Form(0)):
@@ -390,9 +391,11 @@ def new_league_post(request: Request, name: str = Form(...), team_name: str = Fo
             (name.strip()[:60] or "My league", season, size, u["id"], league.new_invite_code(), json.dumps(slot_list),
              max(0, min(12, bench_size)), json.dumps(scoring.PRESETS.get(scoring_preset, scoring.PRESETS["half"])),
              scoring_preset, start_week, regular_weeks, playoff_teams, max(0, min(600, pick_seconds)))).lastrowid
-        con.execute("INSERT INTO teams(league_id, user_id, name) VALUES(?,?,?)",
-                    (lid, u["id"], team_name.strip()[:40] or f"{u['display_name']}'s team"))
-        league.log_tx(con, lid, None, "note", f"{u['display_name']} created the league.")
+        if plays:
+            con.execute("INSERT INTO teams(league_id, user_id, name) VALUES(?,?,?)",
+                        (lid, u["id"], team_name.strip()[:40] or f"{u['display_name']}'s team"))
+        league.log_tx(con, lid, None, "note", f"{u['display_name']} created the league"
+                      + ("." if plays else " and is running it as commissioner only."))
     if start_week < st["week"] and season == st["season"]:
         threading.Thread(target=worker.backfill, args=(season, st["week"]), daemon=True).start()
     return back(f"/league/{lid}")
@@ -813,6 +816,22 @@ async def settings_post(request: Request, lid: int):
             tid = int(form.get("team_id") or 0)
             if pre and tid and tid != (mine or {}).get("id"):
                 con.execute("DELETE FROM teams WHERE id=? AND league_id=?", (tid, lid))
+        elif action == "leave_team" and mine:
+            if pre:
+                con.execute("DELETE FROM teams WHERE id=?", (mine["id"],))
+                league.log_tx(con, lid, None, "note", f"{u['display_name']} left their team and is commissioner only.")
+            else:
+                con.execute("UPDATE teams SET user_id=NULL, autodraft=1 WHERE id=?", (mine["id"],))
+                league.log_tx(con, lid, mine["id"], "note", "is now computer-managed. The commissioner stepped away from it.")
+            flash(request, "You're now commissioner only. You can still run everything here.")
+        elif action == "join_team" and not mine:
+            n = con.execute("SELECT COUNT(*) FROM teams WHERE league_id=?", (lid,)).fetchone()[0]
+            if pre and n < lg["size"]:
+                con.execute("INSERT INTO teams(league_id, user_id, name) VALUES(?,?,?)",
+                            (lid, u["id"], (form.get("team_name") or "").strip()[:40] or f"{u['display_name']}'s team"))
+                flash(request, "You have a team in this league now.")
+            else:
+                return back(f"/join/{lg['invite_code']}")
         elif action == "new_invite":
             con.execute("UPDATE leagues SET invite_code=? WHERE id=?", (league.new_invite_code(), lid))
             flash(request, "New invite link made. The old one no longer works.")

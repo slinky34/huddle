@@ -5,8 +5,9 @@
   <form method="post" class="stack">
     <div class="row2">
       <label>League name <input name="name" required maxlength="60" placeholder="Sunday Funday"></label>
-      <label>Your team name <input name="team_name" required maxlength="40"></label>
+      <label>Your team name <input name="team_name" id="teamName" maxlength="40" required></label>
     </div>
+    <label class="check"><input type="checkbox" name="plays" value="1" checked onchange="var t=document.getElementById('teamName');t.required=this.checked;t.disabled=!this.checked"> I'll have a team in this league <small>(untick to run it as commissioner only)</small></label>
     <div class="row3">
       <label>Teams <input name="size" type="number" min="2" max="20" value="10"></label>
       <label>Scoring <select name="scoring_preset"><option value="half" selected>Half PPR</option><option value="ppr">Full PPR</option><option value="standard">Standard</option></select></label>

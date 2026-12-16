@@ -20,6 +20,20 @@
   {% endif %}
 </section>
 
+<section class="card pad">
+  <h2>Your role</h2>
+  {% if mine %}
+  <p>You have a team here (<b>{{ mine.name }}</b>) and run the league.</p>
+  <form method="post" class="inline" onsubmit="return confirm('{{ 'Remove your team?' if pre else 'Hand your team to the computer?' }} You stay commissioner.')"><input type="hidden" name="action" value="leave_team"><button class="btn small">Be commissioner only</button></form>
+  <p class="muted small">{{ 'Your team is removed, freeing the spot.' if pre else 'Your team becomes computer-managed so the schedule stays the same.' }}</p>
+  {% else %}
+  <p>You run this league as commissioner only, without a team.</p>
+  {% if pre and teams|length < lg.size %}
+  <form method="post" class="inline"><input type="hidden" name="action" value="join_team"><input name="team_name" placeholder="Team name" maxlength="40"><button class="btn small">Add a team for me</button></form>
+  {% elif teams|selectattr('user_id', 'none')|list %}<p class="muted small">To play, take over a computer team from the <a href="/join/{{ lg.invite_code }}">invite link</a>.</p>{% endif %}
+  {% endif %}
+</section>
+
 <form method="post" class="card pad stack">
   <input type="hidden" name="action" value="save">
   <h2>Basics</h2>

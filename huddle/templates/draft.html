@@ -25,7 +25,7 @@
     </section>
     <section class="card board-wrap"><div id="board" class="board"></div></section>
     <aside class="card mine">
-      <h3>My team</h3>
+      <h3>{{ "My team" if mine else "Roster spots" }}</h3>
       {% if mine %}<label class="check"><input type="checkbox" id="auto"> Autodraft for me</label>{% endif %}
       <div id="myroster"></div>
     </aside>
