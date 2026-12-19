@@ -60,11 +60,22 @@ python -m unittest discover tests
 
 ## Disclaimer
 
-- **No warranty.** This is a personal hobby project, provided **as is**, without warranty of any kind. You use it at your own risk. I'm not liable for lost data, broken setups, account problems or any other damage that comes from using it (see the license for the full terms). Keep backups.
-- **Unofficial.** Huddle is an independent project. It is not affiliated with, endorsed by or sponsored by the NFL, the NFL Players Association, any NFL team, ESPN, Sleeper or Plex. Those names and any related logos and trademarks belong to their owners and are used here only to describe what the app works with.
-- **Third-party services.** You are responsible for following the terms of service of anything you connect it to, and the laws where you live. Outside services can change or shut off their APIs at any time, which can break features without notice.
-- **Data accuracy.** Player data, stats and projections come from Sleeper's public API and ESPN's public scoreboard. They aren't official, can be late or wrong, and the endpoints can change or stop working at any time. Team and player names are used only to identify them.
-- **Just for fun.** Huddle is meant for casual leagues among friends. It isn't built or tested for paid leagues or betting, and if you play for money, it's on you to follow the laws where you live.
-- **AI-assisted code.** Much of this project was written with the help of AI coding tools (Anthropic's Claude) and then reviewed and tested by me. It can still contain bugs or security problems that a careful human author would have caught, so read the code before you trust it with anything important.
-- **Security.** Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
-- **Third-party software.** Open-source components this project uses, and their licenses, are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+This software is provided "as is", without warranty of any kind, as set out in the [license](LICENSE). Use it at your own risk and keep backups of your data.
+
+Huddle is an independent project. It is not affiliated with, endorsed by or sponsored by the NFL, the NFL Players Association, any NFL team, ESPN, Sleeper or Plex. All product names and trademarks are the property of their respective owners and are used only to identify the services Huddle works with.
+
+You are responsible for complying with the terms of service of any service you connect, and with the laws that apply to you. Third-party APIs can change or stop working without notice.
+
+Player data, stats and projections come from Sleeper's public API and ESPN's public scoreboard. They aren't official, can be late or wrong, and the endpoints can change or stop working at any time. Team and player names are used only to identify them.
+
+Huddle is meant for casual leagues among friends. It isn't designed or tested for paid leagues or betting. If you play for money, you are responsible for following the laws that apply to you.
+
+Parts of this project were written with the help of AI coding tools and reviewed by the maintainer.
+
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
